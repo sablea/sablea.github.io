@@ -6,14 +6,21 @@
   <meta name="renderer" content="webkit">
   <meta http-equiv="X-UA-Compatible" content="IE=edge" >
   <link rel="dns-prefetch" href="http://example.com">
-  <title>Archives: 2026/5 | sablea&#39;s blog</title>
+  <title>PPO-RLHF 中的四个模型：谁在打分、谁在学、谁被冻结 | sablea&#39;s blog</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <meta property="og:type" content="website">
-<meta property="og:title" content="sablea&#39;s blog">
-<meta property="og:url" content="http://example.com/archives/2026/05/index.html">
+  <meta name="description" content="PPO-RLHF 中的四个模型：谁在打分、谁在学、谁被冻结一、PPO-RLHF 的四个模型   模型 输出层 训练状态 输出 初始化来源    Actor (π_θ) lm_head (vocab_size) ✅ PPO 更新 vocab logits SFT model   Ref Model (π_ref) lm_head (vocab_size) ❌ 冻结 vocab logits SFT">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PPO-RLHF 中的四个模型：谁在打分、谁在学、谁被冻结">
+<meta property="og:url" content="http://example.com/2026/06/05/PPO-RLHF%20%E4%B8%AD%E7%9A%84%E5%9B%9B%E4%B8%AA%E6%A8%A1%E5%9E%8B/index.html">
 <meta property="og:site_name" content="sablea&#39;s blog">
+<meta property="og:description" content="PPO-RLHF 中的四个模型：谁在打分、谁在学、谁被冻结一、PPO-RLHF 的四个模型   模型 输出层 训练状态 输出 初始化来源    Actor (π_θ) lm_head (vocab_size) ✅ PPO 更新 vocab logits SFT model   Ref Model (π_ref) lm_head (vocab_size) ❌ 冻结 vocab logits SFT">
 <meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-06-04T16:01:07.000Z">
+<meta property="article:modified_time" content="2026-06-04T16:27:08.222Z">
 <meta property="article:author" content="sablea">
+<meta property="article:tag" content="大语言模型">
+<meta property="article:tag" content="强化学习">
+<meta property="article:tag" content="后训练">
 <meta name="twitter:card" content="summary">
   
     <link rel="alternative" href="/atom.xml" title="sablea&#39;s blog" type="application/atom+xml">
@@ -154,60 +161,336 @@
             <canvas data-colors="#eaeaea" data-sectionHeight="100" data-contentId="js-content" id="myCanvas1" class="anm-canvas"></canvas>
           </div>
           <div id="js-content" class="content-ll">
-            
-  
-  
+            <article id="post-PPO-RLHF 中的四个模型" class="article article-type-post " itemscope itemprop="blogPost">
+  <div class="article-inner">
     
-    
-      
-      
-      <section class="archives-wrap">
-        <div class="archive-year-wrap">
-          <a href="/archives/2026" class="archive-year">2026</a>
-        </div>
-        <div class="archives">
-    
-    <article class="archive-article archive-type-post">
-  <div class="archive-article-inner">
-    <header class="archive-article-header">
-      	<div class="article-meta">
-	      	<a href="/2026/05/01/mihomo%E5%AE%89%E8%A3%85/" class="archive-article-date">
-  	<time datetime="2026-05-01T15:01:07.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-05-01</time>
-</a>
-        </div>
-    	 
+      <header class="article-header">
+        
   
-    <h1 itemprop="name">
-      <a class="archive-article-title" href="/2026/05/01/mihomo%E5%AE%89%E8%A3%85/">mihomo安装</a>
+    <h1 class="article-title" itemprop="name">
+      PPO-RLHF 中的四个模型：谁在打分、谁在学、谁被冻结
     </h1>
   
 
-        <div class="article-info info-on-right">
-          
+        
+        <a href="/2026/06/05/PPO-RLHF%20%E4%B8%AD%E7%9A%84%E5%9B%9B%E4%B8%AA%E6%A8%A1%E5%9E%8B/" class="archive-article-date">
+  	<time datetime="2026-06-04T16:01:07.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-06-05</time>
+</a>
+        
+      </header>
+    
+    <div class="article-entry" itemprop="articleBody">
+      
+        <h1 id="PPO-RLHF-中的四个模型：谁在打分、谁在学、谁被冻结"><a href="#PPO-RLHF-中的四个模型：谁在打分、谁在学、谁被冻结" class="headerlink" title="PPO-RLHF 中的四个模型：谁在打分、谁在学、谁被冻结"></a>PPO-RLHF 中的四个模型：谁在打分、谁在学、谁被冻结</h1><h2 id="一、PPO-RLHF-的四个模型"><a href="#一、PPO-RLHF-的四个模型" class="headerlink" title="一、PPO-RLHF 的四个模型"></a>一、PPO-RLHF 的四个模型</h2><table>
+<thead>
+<tr>
+<th>模型</th>
+<th>输出层</th>
+<th>训练状态</th>
+<th>输出</th>
+<th>初始化来源</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Actor</strong> (π_θ)</td>
+<td>lm_head (vocab_size)</td>
+<td>✅ PPO 更新</td>
+<td>vocab logits</td>
+<td>SFT model</td>
+</tr>
+<tr>
+<td><strong>Ref Model</strong> (π_ref)</td>
+<td>lm_head (vocab_size)</td>
+<td>❌ 冻结</td>
+<td>vocab logits</td>
+<td>SFT model (&#x3D; Actor 副本)</td>
+</tr>
+<tr>
+<td><strong>Reward Model</strong> (RM)</td>
+<td>scalar head (1)</td>
+<td>❌ 冻结 (提前训好)</td>
+<td>1 个标量 (最后位置)</td>
+<td>pretrained LLM + 偏好训练</td>
+</tr>
+<tr>
+<td><strong>Critic</strong> (V_φ)</td>
+<td>scalar head (1)</td>
+<td>✅ PPO 更新</td>
+<td>逐 token 标量</td>
+<td>通常从 RM 初始化</td>
+</tr>
+</tbody></table>
+<h3 id="三者的核心职责"><a href="#三者的核心职责" class="headerlink" title="三者的核心职责"></a>三者的核心职责</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">组件         解决的问题              没有它会怎样</span><br><span class="line">──────────────────────────────────────────────────────────</span><br><span class="line">RM           提供优化方向（指南针）    不知道好坏，无法训练</span><br><span class="line">Critic       降低梯度方差（基准线）    能训但方差大、收敛慢、不稳定</span><br><span class="line">Ref Model    约束策略漂移（安全绳）    reward hacking，生成变质</span><br></pre></td></tr></table></figure>
+
+<p><strong>类比：</strong></p>
+<ul>
+<li><strong>RM &#x3D; 裁判</strong>：定义”什么是好回答”，打分标准必须固定</li>
+<li><strong>Critic &#x3D; 教练</strong>：预测”以你当前水平，这个表现是超常还是失常”</li>
+<li><strong>Ref Model &#x3D; 安全绳</strong>：拉住 Actor 不要偏离预训练分布太远</li>
+</ul>
+<hr>
+<h2 id="二、PPO-完整流程（伪代码-样例数据）"><a href="#二、PPO-完整流程（伪代码-样例数据）" class="headerlink" title="二、PPO 完整流程（伪代码 + 样例数据）"></a>二、PPO 完整流程（伪代码 + 样例数据）</h2><h3 id="STEP-0-采样"><a href="#STEP-0-采样" class="headerlink" title="STEP 0: 采样"></a>STEP 0: 采样</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">prompt = <span class="string">&quot;请用一句话解释黑洞&quot;</span></span><br><span class="line">response_tokens = [t1, t2, t3, t4]  <span class="comment"># &quot;黑洞是时空的陷阱&quot;（简化为 4 个 token）</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="STEP-1-收集-log-probs"><a href="#STEP-1-收集-log-probs" class="headerlink" title="STEP 1: 收集 log-probs"></a>STEP 1: 收集 log-probs</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Actor π_θ 对每个生成 token 的 log 概率</span></span><br><span class="line">log_prob_actor = [-<span class="number">1.2</span>, -<span class="number">0.8</span>, -<span class="number">1.5</span>, -<span class="number">0.3</span>]</span><br><span class="line"></span><br><span class="line"><span class="comment"># Ref π_ref 对同一序列的 log 概率（frozen，不更新）</span></span><br><span class="line">log_prob_ref   = [-<span class="number">1.0</span>, -<span class="number">0.9</span>, -<span class="number">1.3</span>, -<span class="number">0.5</span>]</span><br><span class="line"></span><br><span class="line"><span class="comment"># per-token KL 散度 ≈ log π_θ(t) - log π_ref(t)</span></span><br><span class="line">kl_per_token   = [-<span class="number">0.2</span>, +<span class="number">0.1</span>, -<span class="number">0.2</span>, +<span class="number">0.2</span>]</span><br></pre></td></tr></table></figure>
+
+<h3 id="STEP-2-Reward-打分-KL-惩罚"><a href="#STEP-2-Reward-打分-KL-惩罚" class="headerlink" title="STEP 2: Reward 打分 + KL 惩罚"></a>STEP 2: Reward 打分 + KL 惩罚</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">reward_raw = RM(prompt, response)  <span class="comment"># e.g. 0.75</span></span><br><span class="line">beta = <span class="number">0.1</span>  <span class="comment"># KL 惩罚系数</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># token 级别 reward：</span></span><br><span class="line"><span class="comment">#   中间 token: reward = -β * kl</span></span><br><span class="line"><span class="comment">#   最后 token: reward = reward_raw - β * kl</span></span><br><span class="line">rewards = [</span><br><span class="line">    -<span class="number">0.1</span> * (-<span class="number">0.2</span>),   <span class="comment"># t1: +0.02</span></span><br><span class="line">    -<span class="number">0.1</span> * (+<span class="number">0.1</span>),   <span class="comment"># t2: -0.01</span></span><br><span class="line">    -<span class="number">0.1</span> * (-<span class="number">0.2</span>),   <span class="comment"># t3: +0.02</span></span><br><span class="line">    <span class="number">0.75</span> - <span class="number">0.1</span>*<span class="number">0.2</span>,  <span class="comment"># t4: +0.73  ← 只有最后一步加 RM reward</span></span><br><span class="line">]</span><br><span class="line"><span class="comment"># rewards = [0.02, -0.01, 0.02, 0.73]</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="STEP-3-GAE-计算-Advantage"><a href="#STEP-3-GAE-计算-Advantage" class="headerlink" title="STEP 3: GAE 计算 Advantage"></a>STEP 3: GAE 计算 Advantage</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Critic V_φ 对每个位置的价值估计</span></span><br><span class="line">values = [<span class="number">0.30</span>, <span class="number">0.35</span>, <span class="number">0.40</span>, <span class="number">0.50</span>]</span><br><span class="line">gamma = <span class="number">1.0</span>   <span class="comment"># RLHF 中通常设为 1</span></span><br><span class="line">lam   = <span class="number">0.95</span>  <span class="comment"># GAE λ</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># δ_t = r_t + γ * V(t+1) - V(t), 其中 V(T) = 0</span></span><br><span class="line"><span class="comment"># 逆序计算：</span></span><br><span class="line"><span class="comment"># t=3: δ3 = 0.73 + 0 - 0.50 = 0.23       → A3 = 0.23</span></span><br><span class="line"><span class="comment"># t=2: δ2 = 0.02 + 0.50 - 0.40 = 0.12    → A2 = 0.12 + 0.95*0.23 = 0.3385</span></span><br><span class="line"><span class="comment"># t=1: δ1 = -0.01 + 0.40 - 0.35 = 0.04   → A1 = 0.04 + 0.95*0.3385 = 0.3616</span></span><br><span class="line"><span class="comment"># t=0: δ0 = 0.02 + 0.35 - 0.30 = 0.07    → A0 = 0.07 + 0.95*0.3616 = 0.4135</span></span><br><span class="line"></span><br><span class="line">advantages = [<span class="number">0.4135</span>, <span class="number">0.3616</span>, <span class="number">0.3385</span>, <span class="number">0.23</span>]</span><br><span class="line"><span class="comment"># 归一化后: advantages_norm = [1.129, 0.374, 0.038, -1.541]</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># Critic 训练目标</span></span><br><span class="line">returns = [A + V <span class="keyword">for</span> A, V <span class="keyword">in</span> <span class="built_in">zip</span>(advantages, values)]</span><br><span class="line"><span class="comment"># returns = [0.7135, 0.7116, 0.7385, 0.73]</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="STEP-4-PPO-Clip-更新-Actor"><a href="#STEP-4-PPO-Clip-更新-Actor" class="headerlink" title="STEP 4: PPO-Clip 更新 Actor"></a>STEP 4: PPO-Clip 更新 Actor</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">log_prob_new = [-<span class="number">1.1</span>, -<span class="number">0.75</span>, -<span class="number">1.45</span>, -<span class="number">0.25</span>]  <span class="comment"># 一轮更新后</span></span><br><span class="line">log_prob_old = [-<span class="number">1.2</span>, -<span class="number">0.8</span>,  -<span class="number">1.5</span>,  -<span class="number">0.3</span>]   <span class="comment"># 采样时记录</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># importance sampling ratio</span></span><br><span class="line">ratio = exp(log_prob_new - log_prob_old)</span><br><span class="line"><span class="comment"># ratio ≈ [1.105, 1.051, 1.051, 1.051]</span></span><br><span class="line"></span><br><span class="line">eps = <span class="number">0.2</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># PPO-Clip: L = min(ratio * A, clip(ratio, 1-ε, 1+ε) * A)</span></span><br><span class="line"><span class="comment"># 以 t=0 为例 (A=1.129, ratio=1.105):</span></span><br><span class="line"><span class="comment">#   unclipped = 1.105 * 1.129 = 1.248</span></span><br><span class="line"><span class="comment">#   clipped   = clip(1.105, 0.8, 1.2) * 1.129 = 1.248 (未触发裁剪)</span></span><br><span class="line"><span class="comment">#   L_t0 = min(1.248, 1.248) = 1.248</span></span><br><span class="line"></span><br><span class="line">L_actor = -mean(L_clip)  <span class="comment"># 取负号做梯度下降</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="STEP-5-更新-Critic"><a href="#STEP-5-更新-Critic" class="headerlink" title="STEP 5: 更新 Critic"></a>STEP 5: 更新 Critic</h3><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">L_critic = mean((values - returns) ** <span class="number">2</span>)</span><br><span class="line"><span class="comment"># = mean(0.1712 + 0.1308 + 0.1146 + 0.0529) = 0.1174</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="STEP-6-重复"><a href="#STEP-6-重复" class="headerlink" title="STEP 6: 重复"></a>STEP 6: 重复</h3><p>同一批数据可做 K&#x3D;2~4 个 epoch 的 mini-batch 更新，然后采样新 prompts 回到 STEP 0。</p>
+<hr>
+<h2 id="三、四个模型的详细架构对比"><a href="#三、四个模型的详细架构对比" class="headerlink" title="三、四个模型的详细架构对比"></a>三、四个模型的详细架构对比</h2><h3 id="Actor-Ref-Model"><a href="#Actor-Ref-Model" class="headerlink" title="Actor &amp; Ref Model"></a>Actor &amp; Ref Model</h3><p>标准 causal LM，最后一层是 <code>lm_head</code>，输出 vocab 上的 logits。两者架构完全相同，区别仅在于 Ref 冻结不更新。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># Input:  [prompt + response tokens]</span></span><br><span class="line"><span class="comment"># Output: logits → softmax → token 概率分布</span></span><br><span class="line"><span class="comment">#         shape: (batch, seq_len, vocab_size)</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>Ref Model 的显存优化：</strong></p>
+<ul>
+<li><strong>方案 1（朴素）</strong>：deepcopy，显存 × 2</li>
+<li><strong>方案 2（LoRA）</strong>：Actor &#x3D; base + LoRA_adapter，Ref &#x3D; 关掉 adapter 的 base，零额外显存</li>
+<li><strong>方案 3（offload）</strong>：Ref 放 CPU，用到时再搬，牺牲速度换显存</li>
+</ul>
+<h3 id="Reward-Model-RM"><a href="#Reward-Model-RM" class="headerlink" title="Reward Model (RM)"></a>Reward Model (RM)</h3><p>基于 LLM backbone，<strong>把 <code>lm_head</code> 替换为 scalar head</strong>，不是生成模型。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">RewardModel</span>(nn.Module):</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, base_model</span>):</span><br><span class="line">        <span class="variable language_">self</span>.backbone = base_model            <span class="comment"># e.g. LLaMA-7B (去掉 lm_head)</span></span><br><span class="line">        <span class="variable language_">self</span>.reward_head = nn.Linear(hidden_dim, <span class="number">1</span>)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">forward</span>(<span class="params">self, input_ids, attention_mask</span>):</span><br><span class="line">        hidden = <span class="variable language_">self</span>.backbone(input_ids, attention_mask).last_hidden_state</span><br><span class="line">        reward = <span class="variable language_">self</span>.reward_head(hidden[:, -<span class="number">1</span>, :])  <span class="comment"># 只取最后位置</span></span><br><span class="line">        <span class="keyword">return</span> reward.squeeze(-<span class="number">1</span>)  <span class="comment"># shape: (batch,)</span></span><br></pre></td></tr></table></figure>
+
+<p>训练方式：Bradley-Terry loss，用人类偏好对比数据。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">r_chosen  = RM(prompt + chosen)    <span class="comment"># e.g. 0.75</span></span><br><span class="line">r_rejected = RM(prompt + rejected) <span class="comment"># e.g. 0.30</span></span><br><span class="line">loss = -log(sigmoid(r_chosen - r_rejected))</span><br></pre></td></tr></table></figure>
+
+<p>RM 规模不一定与 Actor 相同，常见配置：Actor 70B + RM 7B。</p>
+<h3 id="Critic-Value-Model"><a href="#Critic-Value-Model" class="headerlink" title="Critic (Value Model)"></a>Critic (Value Model)</h3><p>架构与 RM 类似，也是 backbone + scalar head，但<strong>对每个 token 位置都输出 value</strong>。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title class_">CriticModel</span>(nn.Module):</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, base_model</span>):</span><br><span class="line">        <span class="variable language_">self</span>.backbone = base_model</span><br><span class="line">        <span class="variable language_">self</span>.value_head = nn.Linear(hidden_dim, <span class="number">1</span>)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">forward</span>(<span class="params">self, input_ids, attention_mask</span>):</span><br><span class="line">        hidden = <span class="variable language_">self</span>.backbone(input_ids, attention_mask).last_hidden_state</span><br><span class="line">        values = <span class="variable language_">self</span>.value_head(hidden).squeeze(-<span class="number">1</span>)  <span class="comment"># 每个位置都输出</span></span><br><span class="line">        <span class="keyword">return</span> values  <span class="comment"># shape: (batch, seq_len)</span></span><br></pre></td></tr></table></figure>
+
+<p><strong>RM vs Critic 核心区别：</strong></p>
+<ul>
+<li>RM：整条 response → 1 个标量（整体质量），冻结不更新</li>
+<li>Critic：每个 token 位置 → 1 个标量（剩余期望回报），PPO 每步更新</li>
+</ul>
+<hr>
+<h2 id="四、为什么-RM-冻结而-Critic-要训练？"><a href="#四、为什么-RM-冻结而-Critic-要训练？" class="headerlink" title="四、为什么 RM 冻结而 Critic 要训练？"></a>四、为什么 RM 冻结而 Critic 要训练？</h2><p><strong>RM 是”裁判”</strong> — 定义好坏标准，标准必须固定，否则优化一个 moving target 无法收敛。</p>
+<p><strong>Critic 是”预测者”</strong> — 预测当前 Actor 策略下的期望回报。Actor 每步都在变，Critic 的预测对象一直在变，必须跟着更新。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># PPO 第 1 轮：Actor 水平差，平均得分 0.3  → Critic 应预测 V ≈ 0.3</span></span><br><span class="line"><span class="comment"># PPO 第 100 轮：Actor 水平高，平均得分 0.7 → Critic 应预测 V ≈ 0.7</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 如果 Critic 冻结在第 1 轮：</span></span><br><span class="line"><span class="comment">#   → 一直预测 V ≈ 0.3</span></span><br><span class="line"><span class="comment">#   → Advantage = R - V 系统性偏高</span></span><br><span class="line"><span class="comment">#   → Actor 收到错误的梯度信号，训练崩溃</span></span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="五、RM-和-Critic-共享-backbone"><a href="#五、RM-和-Critic-共享-backbone" class="headerlink" title="五、RM 和 Critic 共享 backbone"></a>五、RM 和 Critic 共享 backbone</h2><h3 id="动机"><a href="#动机" class="headerlink" title="动机"></a>动机</h3><p>两者 backbone 相同（都是 Transformer），只是 head 不同。共享可省一半显存。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 不共享：2 × backbone + 2 × head</span></span><br><span class="line"><span class="comment"># 共享：  1 × backbone + 2 × head  → 省掉一个 7B/70B</span></span><br><span class="line"></span><br><span class="line">shared_backbone = LLaMA_7B()</span><br><span class="line">rm_head         = Linear(<span class="number">4096</span>, <span class="number">1</span>)  <span class="comment"># 冻结</span></span><br><span class="line">critic_head     = Linear(<span class="number">4096</span>, <span class="number">1</span>)  <span class="comment"># 可训练</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="风险"><a href="#风险" class="headerlink" title="风险"></a>风险</h3><p>Critic 训练时梯度回传到 shared_backbone → backbone 表征变化 → RM 的打分标准被”污染”。</p>
+<h3 id="缓解策略"><a href="#缓解策略" class="headerlink" title="缓解策略"></a>缓解策略</h3><ul>
+<li><strong>策略 1：冻结 backbone</strong>，只训 critic_head — 简单但 Critic 表达能力弱</li>
+<li><strong>策略 2：detach 梯度隔离</strong> — <code>critic_head(shared_backbone(x).detach())</code></li>
+<li><strong>策略 3：给 backbone 设极小学习率</strong> — 需要仔细调参</li>
+</ul>
+<h3 id="生产选择"><a href="#生产选择" class="headerlink" title="生产选择"></a>生产选择</h3><table>
+<thead>
+<tr>
+<th>方案</th>
+<th>显存</th>
+<th>RM 稳定性</th>
+<th>Critic 精度</th>
+<th>复杂度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>完全分开（标准）</td>
+<td>高</td>
+<td>最好</td>
+<td>最好</td>
+<td>简单</td>
+</tr>
+<tr>
+<td>共享 + 冻结 backbone</td>
+<td>省一半</td>
+<td>好</td>
+<td>一般</td>
+<td>简单</td>
+</tr>
+<tr>
+<td>共享 + 小 lr</td>
+<td>省一半</td>
+<td>有风险</td>
+<td>较好</td>
+<td>要调参</td>
+</tr>
+<tr>
+<td>LoRA Actor + 砍掉 Ref</td>
+<td>最省</td>
+<td>好</td>
+<td>取决于 Critic</td>
+<td>中等</td>
+</tr>
+</tbody></table>
+<p>大厂有卡一般选完全分开，稳定优先。</p>
+<hr>
+<h2 id="六、数据流总图"><a href="#六、数据流总图" class="headerlink" title="六、数据流总图"></a>六、数据流总图</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line">Prompt</span><br><span class="line">  │</span><br><span class="line">  ▼</span><br><span class="line">Actor π_θ ──sample──▶ response tokens</span><br><span class="line">  │                        │</span><br><span class="line">  │                   ┌────┴────┐</span><br><span class="line">  │                   ▼         ▼</span><br><span class="line">  │              Actor logp   Ref logp  ──▶  KL penalty</span><br><span class="line">  │                   │</span><br><span class="line">  │                   ▼</span><br><span class="line">  │              Reward Model ──▶ reward_raw</span><br><span class="line">  │                   │</span><br><span class="line">  │                   ▼</span><br><span class="line">  │              token-level rewards (reward + KL)</span><br><span class="line">  │                   │</span><br><span class="line">  │                   ▼</span><br><span class="line">  │              Critic V_φ ──▶ values ──▶ GAE ──▶ Advantages</span><br><span class="line">  │                                                    │</span><br><span class="line">  │◄───────────── PPO-Clip Loss ◄──────────────────────┘</span><br><span class="line">  │</span><br><span class="line">  ▼</span><br><span class="line">更新 θ (Actor) 和 φ (Critic)，π_ref 不更新</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="七、PPO-的显存痛点与替代算法"><a href="#七、PPO-的显存痛点与替代算法" class="headerlink" title="七、PPO 的显存痛点与替代算法"></a>七、PPO 的显存痛点与替代算法</h2><p>PPO 最坏情况需同时加载 4 个 LLM 级别的模型，这是其最大工程难点。</p>
+<p>替代方案的简化思路：</p>
+<ul>
+<li><strong>DPO</strong>：砍掉 RM 和 Critic，只需 Actor + Ref（2 个模型），将偏好信号隐式编码进 loss</li>
+<li><strong>GRPO</strong>（DeepSeek 路线）：砍掉 Critic，用同一 prompt 的多条采样互相比较作为 baseline</li>
+</ul>
+<hr>
+<h2 id="八、关键直觉"><a href="#八、关键直觉" class="headerlink" title="八、关键直觉"></a>八、关键直觉</h2><ol>
+<li><p><strong>Clip 的作用</strong>：防止单步更新太猛。A&gt;0 时 ratio 上限 1+ε，A&lt;0 时 ratio 下限 1-ε，双向限制策略变化幅度。</p>
+</li>
+<li><p><strong>GAE 的 λ 参数</strong>：控制方差-偏差 tradeoff。λ→1 更依赖实际 return（高方差低偏差），λ→0 更依赖 Critic 估计（低方差高偏差）。RLHF 常用 λ&#x3D;0.95。</p>
+</li>
+<li><p><strong>Reward 只在最后一个 token 给</strong>：RM 是对整条回答打分，所以 raw reward 只加到序列末尾，中间 token 的 reward 仅有 KL 惩罚项。</p>
+</li>
+<li><p><strong>Critic 通常从 RM 初始化</strong>：因为 RM 已学到”什么是好回答”的表征，给 Critic 一个好起点。</p>
+</li>
+</ol>
+
+      
+
+      
+        <div class="page-reward">
+          <a href="javascript:;" class="page-reward-btn tooltip-top">
+            <div class="tooltip tooltip-east">
+            <span class="tooltip-item">
+              赏
+            </span>
+            <span class="tooltip-content">
+              <span class="tooltip-text">
+                <span class="tooltip-inner">
+                  <p class="reward-p"><i class="icon icon-quo-left"></i>谢谢你请我吃糖果<i class="icon icon-quo-right"></i></p>
+                  <div class="reward-box">
+                    
+                    
+                  </div>
+                </span>
+              </span>
+            </span>
+          </div>
+          </a>
+        </div>
+      
+    </div>
+    <div class="article-info article-info-index">
+      
+      
 	<div class="article-tag tagcloud">
 		<i class="icon-price-tags icon"></i>
 		<ul class="article-tag-list">
 			 
         		<li class="article-tag-list-item">
-        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">网络</a>
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color1">大语言模型</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">强化学习</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">后训练</a>
         		</li>
       		
 		</ul>
 	</div>
 
-          
+      
 
+      
+
+      
+        
+<div class="share-btn share-icons tooltip-left">
+  <div class="tooltip tooltip-east">
+    <span class="tooltip-item">
+      <a href="javascript:;" class="share-sns share-outer">
+        <i class="icon icon-share"></i>
+      </a>
+    </span>
+    <span class="tooltip-content">
+      <div class="share-wrap">
+        <div class="share-icons">
+          <a class="weibo share-sns" href="javascript:;" data-type="weibo">
+            <i class="icon icon-weibo"></i>
+          </a>
+          <a class="weixin share-sns wxFab" href="javascript:;" data-type="weixin">
+            <i class="icon icon-weixin"></i>
+          </a>
+          <a class="qq share-sns" href="javascript:;" data-type="qq">
+            <i class="icon icon-qq"></i>
+          </a>
+          <a class="douban share-sns" href="javascript:;" data-type="douban">
+            <i class="icon icon-douban"></i>
+          </a>
+          <a class="qzone share-sns" href="javascript:;" data-type="qzone">
+            <i class="icon icon-qzone"></i>
+          </a>
+          <a class="facebook share-sns" href="javascript:;" data-type="facebook">
+            <i class="icon icon-facebook"></i>
+          </a>
+          <a class="twitter share-sns" href="javascript:;" data-type="twitter">
+            <i class="icon icon-twitter"></i>
+          </a>
+          <a class="google share-sns" href="javascript:;" data-type="google">
+            <i class="icon icon-google"></i>
+          </a>
         </div>
-        <div class="clearfix"></div>
-    </header>
+      </div>
+    </span>
+  </div>
+</div>
+
+<div class="page-modal wx-share js-wx-box">
+    <a class="close js-modal-close" href="javascript:;"><i class="icon icon-close"></i></a>
+    <p>扫一扫，分享到微信</p>
+    <div class="wx-qrcode">
+      <img src="//pan.baidu.com/share/qrcode?url=http://example.com/2026/06/05/PPO-RLHF%20%E4%B8%AD%E7%9A%84%E5%9B%9B%E4%B8%AA%E6%A8%A1%E5%9E%8B/" alt="微信分享二维码">
+    </div>
+</div>
+
+<div class="mask js-mask"></div>
+      
+      <div class="clearfix"></div>
+    </div>
   </div>
 </article>
+
+  
+<nav id="article-nav">
   
   
-    </div></section>
+    <a href="/2025/06/01/%E6%95%B0%E6%8D%AE%E5%BA%93%E6%B7%BB%E5%8A%A0%E5%94%AF%E4%B8%80%E6%80%A7%E7%BA%A6%E6%9D%9F/" id="article-nav-older" class="article-nav-link-wrap">
+      <div class="article-nav-title">数据库添加唯一性约束</div>
+      <i class="icon-circle-right"></i>
+    </a>
+  
+</nav>
+
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+  
+  
   
 
-    
+  
+
+  
+
+  
 
 
           </div>
@@ -230,8 +513,8 @@
 	var yiliaConfig = {
 		mathjax: true,
 		isHome: false,
-		isPost: false,
-		isArchive: true,
+		isPost: true,
+		isArchive: false,
 		isTag: false,
 		isCategory: false,
 		open_in_new: false,
@@ -329,15 +612,19 @@ MathJax.Hub.Queue(function() {
               </li>
              
               <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">强化学习</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color4">后训练</a>
+              </li>
+             
+              <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color5">hexo</a>
               </li>
              
               <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color4">bug</a>
-              </li>
-             
-              <li class="article-tag-list-item">
-                <a href="javascript:void(0)" class="js-tag color3">网络</a>
               </li>
              
               <li class="article-tag-list-item">
@@ -349,15 +636,19 @@ MathJax.Hub.Queue(function() {
               </li>
              
               <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color3">网络</a>
+              </li>
+             
+              <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color2">python</a>
               </li>
              
               <li class="article-tag-list-item">
-                <a href="javascript:void(0)" class="js-tag color4">代码段</a>
+                <a href="javascript:void(0)" class="js-tag color3">教程</a>
               </li>
              
               <li class="article-tag-list-item">
-                <a href="javascript:void(0)" class="js-tag color3">教程</a>
+                <a href="javascript:void(0)" class="js-tag color4">代码段</a>
               </li>
             
             <div class="clearfix"></div>
