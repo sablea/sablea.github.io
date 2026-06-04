@@ -43,7 +43,7 @@
 <div class="intrude-less">
 	<header id="header" class="inner">
 		<a href="/" class="profilepic">
-			<img src="/img/saber_avatar.jpg" class="js-avatar">
+			<img src="https://pub-a64570bd92304d7ea46f4734664203aa.r2.dev/imgs/saber_avatar.jpg" class="js-avatar">
 		</a>
 		<hgroup>
 		  <h1 class="header-author"><a href="/">sablea</a></h1>
@@ -103,7 +103,7 @@
 	<div class="intrude-less">
 		<header id="header" class="inner">
 			<div class="profilepic">
-				<img src="/img/saber_avatar.jpg" class="js-avatar">
+				<img src="https://pub-a64570bd92304d7ea46f4734664203aa.r2.dev/imgs/saber_avatar.jpg" class="js-avatar">
 			</div>
 			<hgroup>
 			  <h1 class="header-author js-header-author">sablea</h1>
@@ -155,6 +155,220 @@
           </div>
           <div id="js-content" class="content-ll">
             
+  
+    <article id="post-mihomo安装" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="article-title" href="/2026/05/01/mihomo%E5%AE%89%E8%A3%85/">mihomo安装</a>
+    </h1>
+  
+
+        
+        <a href="/2026/05/01/mihomo%E5%AE%89%E8%A3%85/" class="archive-article-date">
+  	<time datetime="2026-05-01T15:01:07.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-05-01</time>
+</a>
+        
+      </header>
+    
+    <div class="article-entry" itemprop="articleBody">
+      
+        <h1 id="在-Ubuntu-云服务器上部署-Mihomo-代理"><a href="#在-Ubuntu-云服务器上部署-Mihomo-代理" class="headerlink" title="在 Ubuntu 云服务器上部署 Mihomo 代理"></a>在 Ubuntu 云服务器上部署 Mihomo 代理</h1><blockquote>
+<p>记录时间：2026-05-01<br>环境：Ubuntu 22.04 LTS 云服务器（阿里云轻量应用服务器）<br>目标：在纯 CLI 环境下复用 Windows 端的 Clash 配置，实现代理上网</p>
+</blockquote>
+<hr>
+<h2 id="背景"><a href="#背景" class="headerlink" title="背景"></a>背景</h2><p>我平时在 Windows 上用 Clash 图形界面配置代理，体验很好。最近需要在 Ubuntu 云服务器上做一些需要代理的操作（比如拉取某些境外资源），但服务器只有命令行界面。经过调研，我选择了 Mihomo（Clash Meta 的活跃分支），因为它完全兼容 Clash 配置，且原生支持 CLI 运行。</p>
+<p>下面是我从零开始部署的完整过程，包括遇到的坑和解决方案，希望能帮到有同样需求的朋友。</p>
+<hr>
+<h2 id="第一步：安装-Mihomo-本体"><a href="#第一步：安装-Mihomo-本体" class="headerlink" title="第一步：安装 Mihomo 本体"></a>第一步：安装 Mihomo 本体</h2><p>这部分比较顺利。我先到 GitHub Release 页面找最新版本：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">https://github.com/MetaCubeX/mihomo/releases</span><br></pre></td></tr></table></figure>
+
+<p>下载 amd64 架构的压缩包（服务器是 x86_64）：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 我下载的是mihomo-linux-amd64-compatible-v1.19.24.gz</span></span><br><span class="line">gunzip <span class="string">&quot;mihomo-linux-amd64-<span class="variable">$&#123;VERSION&#125;</span>.gz&quot;</span></span><br><span class="line"><span class="built_in">sudo</span> <span class="built_in">mv</span> <span class="string">&quot;mihomo-linux-amd64-<span class="variable">$&#123;VERSION&#125;</span>&quot;</span> /usr/local/bin/mihomo</span><br><span class="line"><span class="built_in">sudo</span> <span class="built_in">chmod</span> +x /usr/local/bin/mihomo</span><br></pre></td></tr></table></figure>
+
+<p>验证安装：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$ mihomo -v</span><br><span class="line">Mihomo v1.19.24 linux amd64 with go1.21.0</span><br></pre></td></tr></table></figure>
+
+<p>这一步没什么坑，注意确认服务器架构即可（arm64 服务器要下载对应版本）。</p>
+<hr>
+<h2 id="第二步：规则库文件，第一个大坑"><a href="#第二步：规则库文件，第一个大坑" class="headerlink" title="第二步：规则库文件，第一个大坑"></a>第二步：规则库文件，第一个大坑</h2><p>安装完成后，我直接尝试启动：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">mkdir</span> -p ~/.config/mihomo</span><br><span class="line"><span class="comment"># 把 Windows 上的 config.yaml 传上去</span></span><br><span class="line">mihomo -d ~/.config/mihomo</span><br></pre></td></tr></table></figure>
+
+<p>结果报错：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">ERRO[...] can&#x27;t initial GeoIP: can&#x27;t download MMDB: context deadline exceeded</span><br><span class="line">FATA[...] Parse config error: rules[535] [GEOIP,CN,DIRECT] error: can&#x27;t download MMDB: context deadline exceeded</span><br></pre></td></tr></table></figure>
+
+<h3 id="问题分析"><a href="#问题分析" class="headerlink" title="问题分析"></a>问题分析</h3><p>日志说无法下载 MMDB 文件。我意识到：Mihomo 启动时需要加载 GeoIP 数据库（用于解析 GEOIP 规则），但此时代理还没启动，服务器又无法直接访问境外资源，导致下载超时，配置解析失败，端口自然也没监听。</p>
+<p>典型的”先有鸡还是先有蛋”问题。</p>
+<h3 id="解决方案：手动下载规则库"><a href="#解决方案：手动下载规则库" class="headerlink" title="解决方案：手动下载规则库"></a>解决方案：手动下载规则库</h3><p>我需要提前把规则库文件放到服务器上。规则库有两个：</p>
+<ul>
+<li><code>geoip.metadb</code>：IP 归属地数据库（MetaDB 格式，Mihomo 优先使用）</li>
+<li><code>GeoSite.dat</code>：域名分类数据库（用于 GEOSITE 规则）</li>
+</ul>
+<p>下载链接我用了 jsDelivr CDN（国内访问更稳）：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> ~/.config/mihomo</span><br><span class="line">wget -O geoip.metadb <span class="string">&quot;https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.metadb&quot;</span></span><br><span class="line">wget -O GeoSite.dat <span class="string">&quot;https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat&quot;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="第二个坑：文件名大小写"><a href="#第二个坑：文件名大小写" class="headerlink" title="第二个坑：文件名大小写"></a>第二个坑：文件名大小写</h3><p>下载完成后，我再次启动，还是报错：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">WARN[...] MMDB invalid, remove and download</span><br></pre></td></tr></table></figure>
+
+<p>用 <code>file</code> 命令检查：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$ file ~/.config/mihomo/geoip.metadb</span><br><span class="line">geoip.metadb: HTML document, ASCII text</span><br></pre></td></tr></table></figure>
+
+<p>原来下载失败了，返回的是 404 页面。我检查链接，发现 GitHub 仓库里的文件名是小写 <code>geoip.metadb</code>，但有些文档里写的是大写。我重新确认了 Release 页面的实际文件名，发现确实是全小写。</p>
+<p>但更关键的坑在后面：我后来发现，<strong>Mihomo 对文件名大小写敏感</strong>。比如：</p>
+<ul>
+<li><code>country.mmdb</code> 必须命名为 <code>Country.mmdb</code>（C 大写）</li>
+<li><code>geosite.dat</code> 建议命名为 <code>GeoSite.dat</code>（G 和 S 大写）</li>
+</ul>
+<p>虽然 <code>geoip.metadb</code> 通常小写也能用，但为了保险，我统一按官方示例的命名规范调整：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 检查并修正文件名</span></span><br><span class="line"><span class="built_in">ls</span> -lh ~/.config/mihomo/</span><br><span class="line"><span class="comment"># 如果有 country.mmdb（小写），重命名</span></span><br><span class="line"><span class="built_in">mv</span> country.mmdb Country.mmdb 2&gt;/dev/null</span><br><span class="line"><span class="built_in">mv</span> geosite.dat GeoSite.dat 2&gt;/dev/null</span><br><span class="line"></span><br><span class="line"><span class="comment"># 验证文件类型</span></span><br><span class="line">file ~/.config/mihomo/geoip.metadb</span><br><span class="line"><span class="comment"># 正确输出：MetaDB geoip database</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 设置权限</span></span><br><span class="line"><span class="built_in">chmod</span> 644 ~/.config/mihomo/geoip.metadb ~/.config/mihomo/GeoSite.dat</span><br></pre></td></tr></table></figure>
+
+<h3 id="第三个坑：文件应该放哪？"><a href="#第三个坑：文件应该放哪？" class="headerlink" title="第三个坑：文件应该放哪？"></a>第三个坑：文件应该放哪？</h3><p>关于规则库的存放路径，我一开始很困惑。官方文档说放在 <code>geodata/</code> 子目录下：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">~/.config/mihomo/geodata/geoip.metadb</span><br></pre></td></tr></table></figure>
+
+<p>但我实测发现，放在配置根目录 <code>~/.config/mihomo/</code> 反而能正常工作：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 我最终有效的结构：</span></span><br><span class="line">~/.config/mihomo/</span><br><span class="line">├── config.yaml</span><br><span class="line">├── geoip.metadb    ← 直接放这里</span><br><span class="line">└── GeoSite.dat     ← 直接放这里</span><br></pre></td></tr></table></figure>
+
+<p>我推测可能是 Mihomo 的版本差异或兼容逻辑：当 <code>geodata/</code> 目录不存在时，会降级扫描根目录。既然根目录能工作，我就没再折腾子目录，避免引入新的不确定性。</p>
+<blockquote>
+<p>建议：如果你遇到规则库加载问题，优先尝试放在根目录；如果不行，再创建 <code>geodata/</code> 子目录试试。</p>
+</blockquote>
+<hr>
+<h2 id="第三步：上传并调整-config-yaml"><a href="#第三步：上传并调整-config-yaml" class="headerlink" title="第三步：上传并调整 config.yaml"></a>第三步：上传并调整 config.yaml</h2><p>我把 Windows 上正在使用的 <code>config.yaml</code> 传到服务器：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 在本地电脑执行</span></span><br><span class="line">scp ~/Downloads/config.yaml admin@服务器IP:~/.config/mihomo/config.yaml</span><br></pre></td></tr></table></figure>
+
+<p>然后针对服务器环境做了几处微调：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 关键修改点</span></span><br><span class="line"><span class="attr">allow-lan:</span> <span class="literal">false</span>          <span class="comment"># 云服务器务必关闭，避免暴露给公网</span></span><br><span class="line"><span class="attr">bind-address:</span> <span class="string">&#x27;*&#x27;</span>         <span class="comment"># 监听所有网卡</span></span><br><span class="line"><span class="attr">external-controller:</span> <span class="number">127.0</span><span class="number">.0</span><span class="number">.1</span><span class="string">:9090</span>  <span class="comment"># API 端口仅限本机访问</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># DNS 优化，避免污染</span></span><br><span class="line"><span class="attr">dns:</span></span><br><span class="line">  <span class="attr">enable:</span> <span class="literal">true</span></span><br><span class="line">  <span class="attr">listen:</span> <span class="number">0.0</span><span class="number">.0</span><span class="number">.0</span><span class="string">:1053</span></span><br><span class="line">  <span class="attr">enhanced-mode:</span> <span class="string">fake-ip</span></span><br><span class="line">  <span class="attr">nameserver:</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">https://1.1.1.1/dns-query</span></span><br><span class="line">    <span class="bullet">-</span> <span class="string">https://8.8.8.8/dns-query</span></span><br><span class="line">    <span class="bullet">-</span> <span class="number">223.5</span><span class="number">.5</span><span class="number">.5</span>  <span class="comment"># 国内兜底</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 关闭不必要的功能</span></span><br><span class="line"><span class="attr">ipv6:</span> <span class="literal">false</span>               <span class="comment"># 服务器通常没配 IPv6</span></span><br><span class="line"><span class="attr">tun:</span></span><br><span class="line">  <span class="attr">enable:</span> <span class="literal">false</span>           <span class="comment"># 服务器不建议开 TUN，避免接管所有流量</span></span><br></pre></td></tr></table></figure>
+
+<p>其他部分（proxies、proxy-groups、rules）完全复用 Windows 配置，无需修改。</p>
+<hr>
+<h2 id="第四步：测试启动-配置开机自启"><a href="#第四步：测试启动-配置开机自启" class="headerlink" title="第四步：测试启动 &amp; 配置开机自启"></a>第四步：测试启动 &amp; 配置开机自启</h2><h3 id="手动测试"><a href="#手动测试" class="headerlink" title="手动测试"></a>手动测试</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">mihomo -d ~/.config/mihomo</span><br></pre></td></tr></table></figure>
+
+<p>看到以下输出说明启动成功：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">INFO[...] Mixed proxy listening at: 127.0.0.1:7890</span><br><span class="line">INFO[...] RESTful API listening at: 127.0.0.1:9090</span><br></pre></td></tr></table></figure>
+
+<p>新开终端测试代理：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl -x http://127.0.0.1:7890 https://ipinfo.io/json</span><br></pre></td></tr></table></figure>
+
+<p>返回结果：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;ip&quot;</span><span class="punctuation">:</span> <span class="string">&quot;198.181.58.159&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;country&quot;</span><span class="punctuation">:</span> <span class="string">&quot;US&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;city&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Los Angeles&quot;</span><span class="punctuation">,</span></span><br><span class="line">  ...</span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>确认流量走了代理，而不是服务器本机出口。</p>
+<h3 id="配置-systemd-开机自启"><a href="#配置-systemd-开机自启" class="headerlink" title="配置 systemd 开机自启"></a>配置 systemd 开机自启</h3><p>我不想每次登录都手动启动，于是配置了 systemd 服务：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> <span class="built_in">tee</span> /etc/systemd/system/mihomo.service &gt; /dev/null &lt;&lt;<span class="string">EOF</span></span><br><span class="line"><span class="string">[Unit]</span></span><br><span class="line"><span class="string">Description=Mihomo Proxy Service</span></span><br><span class="line"><span class="string">After=network.target</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">[Service]</span></span><br><span class="line"><span class="string">Type=simple</span></span><br><span class="line"><span class="string">ExecStart=/usr/local/bin/mihomo -d /home/admin/.config/mihomo</span></span><br><span class="line"><span class="string">Restart=on-failure</span></span><br><span class="line"><span class="string">User=admin</span></span><br><span class="line"><span class="string">LimitNOFILE=32768</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">[Install]</span></span><br><span class="line"><span class="string">WantedBy=multi-user.target</span></span><br><span class="line"><span class="string">EOF</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">sudo</span> systemctl daemon-reload</span><br><span class="line"><span class="built_in">sudo</span> systemctl <span class="built_in">enable</span> --now mihomo</span><br><span class="line"><span class="built_in">sudo</span> systemctl status mihomo</span><br></pre></td></tr></table></figure>
+
+<p>确认状态是 <code>active (running)</code> 就成功了。</p>
+<h3 id="让终端命令自动走代理（可选）"><a href="#让终端命令自动走代理（可选）" class="headerlink" title="让终端命令自动走代理（可选）"></a>让终端命令自动走代理（可选）</h3><p>为了方便，我把代理环境变量写入 <code>~/.bashrc</code>：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">echo</span> <span class="string">&#x27;export http_proxy=http://127.0.0.1:7890&#x27;</span> &gt;&gt; ~/.bashrc</span><br><span class="line"><span class="built_in">echo</span> <span class="string">&#x27;export https_proxy=http://127.0.0.1:7890&#x27;</span> &gt;&gt; ~/.bashrc</span><br><span class="line"><span class="built_in">source</span> ~/.bashrc</span><br></pre></td></tr></table></figure>
+
+<p>这样 <code>curl</code>、<code>wget</code> 等命令会自动走代理。但注意 <code>apt</code>、<code>git</code> 等工具可能需要单独配置，或者用 <code>proxychains4</code> 强制接管。</p>
+<hr>
+<h2 id="第五步：后续更新配置的流程"><a href="#第五步：后续更新配置的流程" class="headerlink" title="第五步：后续更新配置的流程"></a>第五步：后续更新配置的流程</h2><h3 id="手动更新订阅"><a href="#手动更新订阅" class="headerlink" title="手动更新订阅"></a>手动更新订阅</h3><p>如果我的订阅链接有更新，手动拉取新配置：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">wget -O ~/.config/mihomo/config.yaml <span class="string">&quot;https://我的订阅链接&quot;</span></span><br><span class="line"><span class="built_in">sudo</span> systemctl restart mihomo</span><br></pre></td></tr></table></figure>
+
+<h3 id="定时自动更新（可选）"><a href="#定时自动更新（可选）" class="headerlink" title="定时自动更新（可选）"></a>定时自动更新（可选）</h3><p>我写了一个简单的脚本 <code>~/update-clash.sh</code>：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#!/bin/bash</span></span><br><span class="line">SUB_URL=<span class="string">&quot;我的订阅链接&quot;</span></span><br><span class="line">CONFIG_PATH=<span class="string">&quot;<span class="variable">$HOME</span>/.config/mihomo/config.yaml&quot;</span></span><br><span class="line"></span><br><span class="line">curl -A <span class="string">&quot;Clash&quot;</span> -sSf <span class="string">&quot;<span class="variable">$SUB_URL</span>&quot;</span> -o <span class="string">&quot;<span class="variable">$CONFIG_PATH</span>.tmp&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> [ -s <span class="string">&quot;<span class="variable">$CONFIG_PATH</span>.tmp&quot;</span> ]; <span class="keyword">then</span></span><br><span class="line">    <span class="built_in">mv</span> <span class="string">&quot;<span class="variable">$CONFIG_PATH</span>.tmp&quot;</span> <span class="string">&quot;<span class="variable">$CONFIG_PATH</span>&quot;</span></span><br><span class="line">    <span class="built_in">sudo</span> systemctl restart mihomo</span><br><span class="line">    <span class="built_in">echo</span> <span class="string">&quot;[<span class="subst">$(date)</span>] Config updated&quot;</span> &gt;&gt; ~/mihomo-update.log</span><br><span class="line"><span class="keyword">else</span></span><br><span class="line">    <span class="built_in">rm</span> -f <span class="string">&quot;<span class="variable">$CONFIG_PATH</span>.tmp&quot;</span></span><br><span class="line">    <span class="built_in">echo</span> <span class="string">&quot;[<span class="subst">$(date)</span>] Update failed&quot;</span> &gt;&gt; ~/mihomo-update.log</span><br><span class="line"><span class="keyword">fi</span></span><br></pre></td></tr></table></figure>
+
+<p>然后加到 cron，每天凌晨 3 点自动更新：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">(crontab -l 2&gt;/dev/null; <span class="built_in">echo</span> <span class="string">&quot;0 3 * * * <span class="variable">$HOME</span>/update-clash.sh&quot;</span>) | crontab -</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="踩坑总结-安全提醒"><a href="#踩坑总结-安全提醒" class="headerlink" title="踩坑总结 &amp; 安全提醒"></a>踩坑总结 &amp; 安全提醒</h2><h3 id="我遇到的主要问题"><a href="#我遇到的主要问题" class="headerlink" title="我遇到的主要问题"></a>我遇到的主要问题</h3><ol>
+<li><p><strong>启动时下载规则库超时</strong><br>解决：提前手动下载 <code>geoip.metadb</code> 和 <code>GeoSite.dat</code>，避免启动时联网拉取。</p>
+</li>
+<li><p><strong>规则库文件名大小写敏感</strong><br>解决：用 <code>file</code> 命令验证文件类型，确保命名与 Mihomo 预期一致。</p>
+</li>
+<li><p><strong>规则库存放路径不确定</strong><br>解决：实测根目录 <code>~/.config/mihomo/</code> 可用，就不折腾子目录了。</p>
+</li>
+<li><p><strong>代理启动但流量没走代理</strong><br>解决：检查 <code>config.yaml</code> 中的规则顺序，临时用 <code>MATCH,PROXY</code> 测试连通性。</p>
+</li>
+</ol>
+<h3 id="云服务器安全建议"><a href="#云服务器安全建议" class="headerlink" title="云服务器安全建议"></a>云服务器安全建议</h3><ul>
+<li>确保 <code>allow-lan: false</code>，避免代理端口暴露给公网</li>
+<li>在云控制台的安全组里，不要放行 7890&#x2F;9090 端口</li>
+<li>如果必须远程访问 API，建议配合 SSH 隧道或添加鉴权</li>
+</ul>
+<hr>
+<h2 id="常用命令备忘"><a href="#常用命令备忘" class="headerlink" title="常用命令备忘"></a>常用命令备忘</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 服务管理</span></span><br><span class="line"><span class="built_in">sudo</span> systemctl start/stop/restart mihomo</span><br><span class="line"><span class="built_in">sudo</span> systemctl status mihomo</span><br><span class="line">journalctl -u mihomo -f          <span class="comment"># 查看实时日志</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 手动调试</span></span><br><span class="line">mihomo -t -d ~/.config/mihomo    <span class="comment"># 检查配置语法</span></span><br><span class="line">mihomo -d ~/.config/mihomo       <span class="comment"># 前台启动（方便看日志）</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 测试代理</span></span><br><span class="line">curl -x http://127.0.0.1:7890 https://httpbin.org/ip</span><br><span class="line"></span><br><span class="line"><span class="comment"># 进程/端口检查</span></span><br><span class="line">pgrep -a mihomo</span><br><span class="line">ss -tlnp | grep 7890</span><br></pre></td></tr></table></figure>
+
+<hr>
+<p>以下是为你单独撰写的子章节，内容已严格贴合个人踩坑记录的文风，无多余修饰，可直接插入到博客中“规则库文件”相关段落之后或作为独立附录：</p>
+<hr>
+<h2 id="补充记录：关于-geoip-metadb-与-Country-mmdb-的区别与选择"><a href="#补充记录：关于-geoip-metadb-与-Country-mmdb-的区别与选择" class="headerlink" title="补充记录：关于 geoip.metadb 与 Country.mmdb 的区别与选择"></a>补充记录：关于 geoip.metadb 与 Country.mmdb 的区别与选择</h2><p>在准备规则库的过程中，官方 Release 提供了两种 GeoIP 数据库文件：<code>geoip.metadb</code> 和 <code>Country.mmdb</code>。此次我只使用了 <code>geoip.metadb</code>，没有使用 <code>Country.mmdb</code>。这里简要记录两者的区别以及 Mihomo 的加载逻辑，避免后续配置时产生混淆。</p>
+<h3 id="1-文件格式与定位"><a href="#1-文件格式与定位" class="headerlink" title="1. 文件格式与定位"></a>1. 文件格式与定位</h3><ul>
+<li><strong>Country.mmdb</strong>：基于 MaxMind GeoIP2 标准的传统数据库格式。它是早期 Clash 及大多数代理软件兼容的通用格式，文件体积较大（通常在 20MB~40MB），查询时需要加载较多索引数据。</li>
+<li><strong>geoip.metadb</strong>：Mihomo 团队针对代理场景自研的新一代数据库格式。采用更紧凑的二进制结构，体积大幅缩减（通常在 5MB~15MB），并在查询算法上做了针对性优化。</li>
+</ul>
+<h3 id="2-区别"><a href="#2-区别" class="headerlink" title="2. 区别"></a>2. 区别</h3><p><code>geoip.metadb</code> 是 <strong>Mihomo（Clash Meta）专属的高效 GeoIP 格式</strong>，比传统的 <code>Country.mmdb</code> 体积更小、查询更快。Mihomo 的加载优先级是：</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">geoip.metadb  &gt;  Country.mmdb  &gt;  自动下载</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-此次选择"><a href="#3-此次选择" class="headerlink" title="3. 此次选择"></a>3. 此次选择</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">~/.config/mihomo/</span><br><span class="line">├── config.yaml</span><br><span class="line">├── geoip.metadb   ← GeoIP 规则库（Mihomo 优先加载）</span><br><span class="line">└── GeoSite.dat    ← 域名规则库</span><br></pre></td></tr></table></figure>
+
+<h2 id="最后"><a href="#最后" class="headerlink" title="最后"></a>最后</h2><p>这次部署整体还算顺利，主要卡在规则库的下载和路径问题上。记录下来既是给自己留个备忘，也希望能帮到遇到类似问题的朋友。</p>
+<p>如果之后有新的踩坑经历，我会继续更新这篇记录。</p>
+<hr>
+<blockquote>
+<p>参考链接  </p>
+<ul>
+<li>Mihomo GitHub: <a target="_blank" rel="noopener" href="https://github.com/MetaCubeX/mihomo">https://github.com/MetaCubeX/mihomo</a>  </li>
+<li>规则库下载: <a target="_blank" rel="noopener" href="https://github.com/MetaCubeX/meta-rules-dat">https://github.com/MetaCubeX/meta-rules-dat</a>  </li>
+<li>Clash 配置文档: <a target="_blank" rel="noopener" href="https://wiki.metacubex.one/">https://wiki.metacubex.one/</a></li>
+</ul>
+</blockquote>
+
+      
+
+      
+    </div>
+    <div class="article-info article-info-index">
+      
+      
+	<div class="article-tag tagcloud">
+		<i class="icon-price-tags icon"></i>
+		<ul class="article-tag-list">
+			 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color3">网络</a>
+        		</li>
+      		
+		</ul>
+	</div>
+
+      
+
+      
+        <p class="article-more-link">
+          <a class="article-more-a" href="/2026/05/01/mihomo%E5%AE%89%E8%A3%85/">展开全文 >></a>
+        </p>
+      
+
+      
+      <div class="clearfix"></div>
+    </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
   
     <article id="post-数据库添加唯一性约束" class="article article-type-post  article-index" itemscope itemprop="blogPost">
   <div class="article-inner">
@@ -597,10 +811,9 @@
 <h2 id="Lora的做法"><a href="#Lora的做法" class="headerlink" title="Lora的做法"></a>Lora的做法</h2><p>LoRA的做法是在LLM的某些矩阵（ $W\in\mathbb{R}^{d\times k}$ ）旁插入一个和它并行的新的权值矩阵 $\Delta\boldsymbol{W}\in\mathbb{R}^{d\times k}$ ，但是因为模型的低秩性的存在，我们可以将 $\Delta\boldsymbol{W}$ 拆分成降维矩阵 $\boldsymbol{A}\in\mathbb{R}^{r\times k}$和升维矩阵 $\boldsymbol{B}\in\mathbb{R}^{d\times r}$（图1），其中 r≪min(d,k) ，从而实现了以极小的参数数量训练LLM。在训练时，我们将LLM的参数固定，只训练矩阵 A 和 B 。根据以下公式，在模型训练完成之后，我们可以直接将 A 和 B 加到原参数上，从而在推理时不会产生额外的推理时延。</p>
 <p>$$<br>\boldsymbol{h}&#x3D;\boldsymbol{W}_0\boldsymbol{x}+\Delta\boldsymbol{Wx}&#x3D;(\boldsymbol{W}_0+\Delta\boldsymbol{W})\boldsymbol{x}&#x3D;\boldsymbol{Wx}+\boldsymbol{BAx}<br>$$</p>
 <div  align="center">    
-<img src="/assets/img/lora.png" width = "25%" height="25%" alt="图1 Lora网络结构" align=center />
+<img src="https://pub-a64570bd92304d7ea46f4734664203aa.r2.dev/imgs/lora.png" width = "25%" height="25%" alt="图1 Lora网络结构" align=center />
 <p>图1 Lora网络结构</p>
 </div>
-
 
 <h2 id="LORA对比其他的优势"><a href="#LORA对比其他的优势" class="headerlink" title="LORA对比其他的优势"></a>LORA对比其他的优势</h2><p>无时延</p>
 <p>与现有方法不冲突</p>
@@ -900,7 +1113,7 @@
   <div class="outer">
     <div id="footer-info">
     	<div class="footer-left">
-    		&copy; 2025 sablea
+    		&copy; 2026 sablea
     	</div>
       	<div class="footer-right">
       		<a href="http://hexo.io/" target="_blank">Hexo</a>  Theme <a href="https://github.com/litten/hexo-theme-yilia" target="_blank">Yilia</a> by Litten
@@ -1012,27 +1225,15 @@ MathJax.Hub.Queue(function() {
               </li>
              
               <li class="article-tag-list-item">
-                <a href="javascript:void(0)" class="js-tag color3">网络</a>
-              </li>
-             
-              <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color5">hexo</a>
               </li>
              
               <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color3">网络</a>
+              </li>
+             
+              <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color4">bug</a>
-              </li>
-             
-              <li class="article-tag-list-item">
-                <a href="javascript:void(0)" class="js-tag color2">python</a>
-              </li>
-             
-              <li class="article-tag-list-item">
-                <a href="javascript:void(0)" class="js-tag color4">代码段</a>
-              </li>
-             
-              <li class="article-tag-list-item">
-                <a href="javascript:void(0)" class="js-tag color3">教程</a>
               </li>
              
               <li class="article-tag-list-item">
@@ -1041,6 +1242,18 @@ MathJax.Hub.Queue(function() {
              
               <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color1">数据库管理</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color2">python</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color3">教程</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color4">代码段</a>
               </li>
             
             <div class="clearfix"></div>
