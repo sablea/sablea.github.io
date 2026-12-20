@@ -156,6 +156,112 @@
           <div id="js-content" class="content-ll">
             
   
+    <article id="post-使用opencode和ensemble建立多子任务并行" class="article article-type-post  article-index" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    
+      <header class="article-header">
+        
+  
+    <h1 itemprop="name">
+      <a class="article-title" href="/2026/12/20/%E4%BD%BF%E7%94%A8opencode%E5%92%8Censemble%E5%BB%BA%E7%AB%8B%E5%A4%9A%E5%AD%90%E4%BB%BB%E5%8A%A1%E5%B9%B6%E8%A1%8C/">OpenCode 配置多角色并避免角色漂移</a>
+    </h1>
+  
+
+        
+        <a href="/2026/12/20/%E4%BD%BF%E7%94%A8opencode%E5%92%8Censemble%E5%BB%BA%E7%AB%8B%E5%A4%9A%E5%AD%90%E4%BB%BB%E5%8A%A1%E5%B9%B6%E8%A1%8C/" class="archive-article-date">
+  	<time datetime="2026-12-20T12:53:09.000Z" itemprop="datePublished"><i class="icon-calendar icon"></i>2026-12-20</time>
+</a>
+        
+      </header>
+    
+    <div class="article-entry" itemprop="articleBody">
+      
+        <p><em>SWARM IT is all you need</em></p>
+<h2 id="一、缘起：从-xQc-的-“Rage-Coding”-得到的启发"><a href="#一、缘起：从-xQc-的-“Rage-Coding”-得到的启发" class="headerlink" title="一、缘起：从 xQc 的 “Rage Coding” 得到的启发"></a>一、缘起：从 xQc 的 “Rage Coding” 得到的启发</h2><p>前阵子 Twitch 主播 xQc 在直播里带火了一种极具节目效果的编程方式——圈内戏称 <strong>“Rage Coding”</strong>。他本身几乎没有代码基础，全程靠语音对着 Coding Agent 输出，核心咒语只有一句：</p>
+<blockquote>
+<p>_”Swarm everything to the maximum capacity.”_（拉满蜂群并发）</p>
+</blockquote>
+<div align="center">
+  <a target="_blank" rel="noopener" href="https://www.bilibili.com/video/BV1TsUgz2ER4/"><img src="https://pub-a64570bd92304d7ea46f4734664203aa.r2.dev/imgs/blog/d17b875edbb78da6536a029e36495150fd94bed8289e3492a23dfd648d2ef37d.jpg" width="55%" alt="xQc：BE QUIET, LET CLAUDE COOK" /></a>
+  <p>图 1　xQc：BE QUIET, LET CLAUDE COOK</p>
+</div>
+
+<p>在他的玩法里，主模型只充当总控（Orchestrator），把需求拆成几十个子任务同时丢给底下的 subagent 并行狂飙，最高峰同时拉起了二三十甚至五十多个子进程。</p>
+<p>看乐子之余，这件事其实点破了一个很现实的工程视角转变：<strong>当 Token 不再是瓶颈时，开发模式也应该跟着变。</strong></p>
+<p>如果用的是按量付费的昂贵闭源旗舰，开几十个 subagent 确实烧不起；但是我手头有<strong>公司内部部署、吞吐够快且不心疼 Token 的模型（比如 DeepSeek-V4.1-Flash）</strong>，继续像以前那样“一个对话框、单线程一问一答地抠省 Token”，反而是在浪费算力。</p>
+<p>我觉得 Flash 能力不如闭源旗舰，但是<strong>多个 subagent 共同思考，特别是并行的检查和审批，规定好原则，能发挥比单个 coding agent 更好的代码质量和需求实现</strong>。</p>
+<p>既然 Token 管够，完全可以把算力直接转化为开发效率和代码质量：</p>
+<ul>
+<li><p><strong>只读调研拉满并发</strong>：跨模块查调用链、读几十个历史文件，直接派多个只读 subagent 并行扫库汇总。</p>
+</li>
+<li><p><strong>改代码走 Worktree 隔离</strong>：按低耦合模块拆分任务，每个编码 agent 跑在独立的 <code>git worktree</code> 里，互不干扰。</p>
+</li>
+<li><p><strong>拿量换质</strong>：复杂改动甚至可以让多个 subagent 各自实现一版，靠编译器、Linter 和单测做硬筛选，最后再派审查角色挑刺合并。</p>
+</li>
+</ul>
+        
+          <a class="article-more-a" href="/2026/12/20/%E4%BD%BF%E7%94%A8opencode%E5%92%8Censemble%E5%BB%BA%E7%AB%8B%E5%A4%9A%E5%AD%90%E4%BB%BB%E5%8A%A1%E5%B9%B6%E8%A1%8C/#more">more >></a>
+        
+      
+
+      
+    </div>
+    <div class="article-info article-info-index">
+      
+      
+	<div class="article-tag tagcloud">
+		<i class="icon-price-tags icon"></i>
+		<ul class="article-tag-list">
+			 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color4">OpenCode</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color1">AI 编程</a>
+        		</li>
+      		 
+        		<li class="article-tag-list-item">
+        			<a href="javascript:void(0)" class="js-tag article-tag-list-link color5">多智能体</a>
+        		</li>
+      		
+		</ul>
+	</div>
+
+      
+
+      
+        <p class="article-more-link">
+          <a class="article-more-a" href="/2026/12/20/%E4%BD%BF%E7%94%A8opencode%E5%92%8Censemble%E5%BB%BA%E7%AB%8B%E5%A4%9A%E5%AD%90%E4%BB%BB%E5%8A%A1%E5%B9%B6%E8%A1%8C/">展开全文 >></a>
+        </p>
+      
+
+      
+      <div class="clearfix"></div>
+    </div>
+  </div>
+</article>
+
+<aside class="wrap-side-operation">
+    <div class="mod-side-operation">
+        
+        <div class="jump-container" id="js-jump-container" style="display:none;">
+            <a href="javascript:void(0)" class="mod-side-operation__jump-to-top">
+                <i class="icon-font icon-back"></i>
+            </a>
+            <div id="js-jump-plan-container" class="jump-plan-container" style="top: -11px;">
+                <i class="icon-font icon-plane jump-plane"></i>
+            </div>
+        </div>
+        
+        
+    </div>
+</aside>
+
+
+
+
+  
     <article id="post-PPO-RLHF 中的四个模型" class="article article-type-post  article-index" itemscope itemprop="blogPost">
   <div class="article-inner">
     
@@ -1254,11 +1360,31 @@ MathJax.Hub.Queue(function() {
               </li>
              
               <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">强化学习</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color4">后训练</a>
+              </li>
+             
+              <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color5">hexo</a>
               </li>
              
               <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color4">bug</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color4">OpenCode</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">AI 编程</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">多智能体</a>
               </li>
              
               <li class="article-tag-list-item">
@@ -1283,14 +1409,6 @@ MathJax.Hub.Queue(function() {
              
               <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color3">教程</a>
-              </li>
-             
-              <li class="article-tag-list-item">
-                <a href="javascript:void(0)" class="js-tag color5">强化学习</a>
-              </li>
-             
-              <li class="article-tag-list-item">
-                <a href="javascript:void(0)" class="js-tag color4">后训练</a>
               </li>
             
             <div class="clearfix"></div>
