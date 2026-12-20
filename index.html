@@ -192,12 +192,9 @@
 <p>我觉得 Flash 能力不如闭源旗舰，但是<strong>多个 subagent 共同思考，特别是并行的检查和审批，规定好原则，能发挥比单个 coding agent 更好的代码质量和需求实现</strong>。</p>
 <p>既然 Token 管够，完全可以把算力直接转化为开发效率和代码质量：</p>
 <ul>
-<li><p><strong>只读调研拉满并发</strong>：跨模块查调用链、读几十个历史文件，直接派多个只读 subagent 并行扫库汇总。</p>
-</li>
-<li><p><strong>改代码走 Worktree 隔离</strong>：按低耦合模块拆分任务，每个编码 agent 跑在独立的 <code>git worktree</code> 里，互不干扰。</p>
-</li>
-<li><p><strong>拿量换质</strong>：复杂改动甚至可以让多个 subagent 各自实现一版，靠编译器、Linter 和单测做硬筛选，最后再派审查角色挑刺合并。</p>
-</li>
+<li><strong>只读调研拉满并发</strong>：跨模块查调用链、读几十个历史文件，直接派多个只读 subagent 并行扫库汇总。</li>
+<li><strong>改代码走 Worktree 隔离</strong>：按低耦合模块拆分任务，每个编码 agent 跑在独立的 <code>git worktree</code> 里，互不干扰。</li>
+<li><strong>拿量换质</strong>：复杂改动甚至可以让多个 subagent 各自实现一版，靠编译器、Linter 和单测做硬筛选，最后再派审查角色挑刺合并。</li>
 </ul>
         
           <a class="article-more-a" href="/2026/12/20/%E4%BD%BF%E7%94%A8opencode%E5%92%8Censemble%E5%BB%BA%E7%AB%8B%E5%A4%9A%E5%AD%90%E4%BB%BB%E5%8A%A1%E5%B9%B6%E8%A1%8C/#more">more >></a>
@@ -1392,19 +1389,19 @@ MathJax.Hub.Queue(function() {
               </li>
              
               <li class="article-tag-list-item">
-                <a href="javascript:void(0)" class="js-tag color1">Mysql</a>
-              </li>
-             
-              <li class="article-tag-list-item">
-                <a href="javascript:void(0)" class="js-tag color1">数据库管理</a>
-              </li>
-             
-              <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color2">python</a>
               </li>
              
               <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color4">代码段</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">Mysql</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color1">数据库管理</a>
               </li>
              
               <li class="article-tag-list-item">
