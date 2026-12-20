@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 414" width="820" height="414">
+<title>从笔记到博客的发布流程</title>
+<defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#587689"/></marker></defs>
+<rect width="820" height="414" rx="18" fill="#f1f6fa"/>
+<g font-family="Segoe UI,Microsoft YaHei,sans-serif" text-anchor="middle" font-size="18" fill="#18384b">
+<rect x="28" y="25" width="764" height="99" rx="12" fill="#15364b"/>
+<text x="410" y="62" font-weight="bold" font-size="24" fill="white">GitHub 私有仓库 · main</text>
+<text x="410" y="98" fill="#d4e6f4">Markdown  +  图片  +  Hexo 源码</text>
+<g stroke="#587689" stroke-width="3" fill="none" marker-end="url(#a)">
+<path d="M140 124V195"/><path d="M545 124V195"/><path d="M545 266V288H413V320"/><path d="M545 266V288H677V320"/></g>
+<text x="140" y="166">仅改 private/</text><text x="545" y="166">推送公开内容</text>
+<rect x="28" y="199" width="224" height="67" rx="10" fill="#dce6ee"/>
+<text x="140" y="240" font-weight="bold">只保存，不发布</text>
+<rect x="298" y="199" width="494" height="67" rx="10" fill="#126b65"/>
+<text x="545" y="240" font-size="21" fill="white" font-weight="bold">GitHub Actions · Hexo 构建</text>
+<rect x="298" y="324" width="230" height="72" rx="10" fill="#ffe3c5"/>
+<rect x="562" y="324" width="230" height="72" rx="10" fill="#d5e7ff"/>
+<text x="413" y="353" font-weight="bold">Cloudflare R2</text><text x="413" y="380">① 上传图片</text>
+<text x="677" y="353" font-weight="bold">GitHub Pages</text><text x="677" y="380">② 发布改好链接的网页</text></g></svg>
