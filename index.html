@@ -176,9 +176,11 @@
     
     <div class="article-entry" itemprop="articleBody">
       
-        <p>以前写 <a href="/2024/12/01/Lora%E8%AE%BA%E6%96%87%E9%98%85%E8%AF%BB/">LoRA 论文阅读</a> 时，我把网络结构图传到 Cloudflare R2，再把一长串外链粘进文章。后来整理博客，才发现同一张图在电脑、GitHub Pages 和 R2 各有一份，三个文件连哈希值都一样。</p>
-<p>这次我给自己定了一个验收标准。换一台只装了 Git 和 Markdown 编辑器的电脑，能不能写一篇带截图的文章，推送一次就上线？</p>
-<p>这篇文章就是测试样例。下面的流程图和三张截图都随 Markdown 一起提交。想看结果，可以右键复制任意一张截图的图片地址，再和文末的 Markdown 对照。</p>
+        <h2 id="要达成的目标："><a href="#要达成的目标：" class="headerlink" title="要达成的目标："></a>要达成的目标：</h2><ul>
+<li>任意电脑拉取 Git 仓库后即可编辑笔记。</li>
+<li><code>git push</code> 后自动发布到 GitHub Pages，无需在本机安装或运行 Hexo。</li>
+<li>自动上传图片到 Cloudflare R2，并替换网页中的图片链接。</li>
+</ul>
         
           <a class="article-more-a" href="/2026/12/20/hexo-actions-r2/#more">more >></a>
         
@@ -1447,15 +1449,15 @@ MathJax.Hub.Queue(function() {
               </li>
              
               <li class="article-tag-list-item">
-                <a href="javascript:void(0)" class="js-tag color5">hexo</a>
-              </li>
-             
-              <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color5">强化学习</a>
               </li>
              
               <li class="article-tag-list-item">
                 <a href="javascript:void(0)" class="js-tag color4">后训练</a>
+              </li>
+             
+              <li class="article-tag-list-item">
+                <a href="javascript:void(0)" class="js-tag color5">hexo</a>
               </li>
              
               <li class="article-tag-list-item">
